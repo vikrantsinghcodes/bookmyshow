@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { EventSummary } from '../types/event'
 
 type Props = {
@@ -11,10 +12,10 @@ export function EventCard({ event }: Props) {
   })
 
   return (
-    <article className="card">
+    <Link to={`/events/${event.id}/seats`} className="card">
       <h2>{event.name}</h2>
       <p>{event.venue}</p>
       <p>{date}</p>
-    </article>
+    </Link>
   )
 }
