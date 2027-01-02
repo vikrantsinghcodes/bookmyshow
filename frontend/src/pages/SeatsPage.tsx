@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { createBooking } from '../api/bookingApi'
 import { getEvents } from '../api/eventApi'
 import { getSeats } from '../api/seatApi'
 import { SeatMap } from '../components/SeatMap'
+import type { Booking } from '../types/booking'
 import type { EventSummary } from '../types/event'
 import type { Seat } from '../types/seat'
 
@@ -15,6 +17,9 @@ export function SeatsPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [booking, setBooking] = useState<Booking>()
+  const [bookingError, setBookingError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     // Runs both API calls at the same time and waits for both
@@ -33,6 +38,21 @@ export function SeatsPage() {
         ? current.filter((id) => id !== seatId)
         : [...current, seatId],
     )
+  }
+
+  async function handleBook() {
+    setSubmitting(true)
+    setBookingError('')
+    try {
+      setBooking(await createBooking(eventId, selectedIds))
+    } catch (err) {
+      setBookingError((err as Error).message)
+    }
+
+    // Success or failure, seats may have changed, so load them again
+    setSelectedIds([])
+    await getSeats(eventId).then(setSeats).catch(() => {})
+    setSubmitting(false)
   }
 
   if (loading) return <p className="message">Loading seats...</p>
@@ -67,6 +87,23 @@ export function SeatsPage() {
           ? 'Select a seat to continue'
           : `${selectedSeats.map((seat) => seat.seatNo).join(', ')} · Total ₹${total.toLocaleString('en-IN')}`}
       </p>
+
+      <button
+        type="button"
+        className="book-button"
+        disabled={selectedSeats.length === 0 || submitting}
+        onClick={handleBook}
+      >
+        {submitting ? 'Booking...' : 'Book seats'}
+      </button>
+
+      {bookingError && <p className="error" role="alert">{bookingError}</p>}
+      {booking && !bookingError && (
+        <p className="success" role="status">
+          Booking #{booking.id}: {booking.seats.join(', ')} held until{' '}
+          {new Date(booking.holdExpiresAt).toLocaleTimeString('en-IN', { timeStyle: 'short' })}
+        </p>
+      )}
     </main>
   )
 }
