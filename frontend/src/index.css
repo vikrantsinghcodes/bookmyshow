@@ -137,3 +137,26 @@ button.seat:disabled {
 .summary {
   font-weight: 600;
 }
+
+.book-button {
+  padding: 10px 20px;
+  font: inherit;
+  color: white;
+  background: #2f6fde;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.book-button:disabled {
+  background: #8a93a5;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #b3261e;
+}
+
+.success {
+  color: #1b6e3c;
+}

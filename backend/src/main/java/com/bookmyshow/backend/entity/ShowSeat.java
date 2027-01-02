@@ -14,6 +14,7 @@ public class ShowSeat {
     private Long eventId;
     private String seatNo;
     private BigDecimal price;
+    private Long bookingId;
 
     @Enumerated(EnumType.STRING)
     private SeatStatus status;
@@ -38,5 +39,17 @@ public class ShowSeat {
 
     public SeatStatus getStatus() {
         return status;
+    }
+    public Long getBookingId() {
+        return bookingId;
+    }
+
+    /**
+    I used hold() instead of two setters because the status
+    and booking must always change together.
+    **/
+    public void hold(Long bookingId) {
+        this.status = SeatStatus.HELD;
+        this.bookingId = bookingId;
     }
 }
